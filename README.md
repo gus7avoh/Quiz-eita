@@ -1,3 +1,6 @@
+**Venha jogar 🎮** : https://quiz-eita.com.br/
+
+
 # Quiz-eita
 
 Aplicação web para criação e aplicação de quizzes com perguntas geradas pelo Google Gemini. O projeto reúne um frontend Vue/Vite e uma API FastAPI no mesmo repositório. Em produção, o Dockerfile compila o frontend e faz o FastAPI servir a interface e as rotas HTTP pelo mesmo domínio.
