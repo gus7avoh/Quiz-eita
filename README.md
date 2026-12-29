@@ -371,7 +371,7 @@ Registra o resultado depois que o jogador termina a partida:
 }
 ```
 
-O nome não participa da criação do quiz. O ranking é persistido por dificuldade e a resposta indica se o registro foi adicionado:
+`pontos` deve estar entre 0 e 5, a quantidade de perguntas de cada quiz. Valores fora desse intervalo retornam `422`. O nome não participa da criação do quiz. O ranking é persistido por dificuldade e a resposta indica se o registro foi adicionado:
 
 ```json
 { "added": true }
