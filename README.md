@@ -1,33 +1,41 @@
-**Venha jogar 🎮** : https://quiz-eita.com.br/
-
-
 # Quiz-eita
+
+**🎮 Venha jogar:** https://quiz-eita.com.br/
 
 Aplicação web para criação e aplicação de quizzes com perguntas geradas pelo Google Gemini. O projeto reúne um frontend Vue/Vite e uma API FastAPI no mesmo repositório. Em produção, o Dockerfile compila o frontend e faz o FastAPI servir a interface e as rotas HTTP pelo mesmo domínio.
 
+**Tecnologias:** Vue 3, TypeScript, Vite, Python, FastAPI, LangGraph, Google Gemini, Redis e Docker.
+
+## Índice
+
+- [O que é o Quiz-eita?](#o-que-é-o-quiz-eita)
+- [Funcionalidades](#funcionalidades)
+- [Estrutura](#estrutura)
+- [Pré-requisitos](#pré-requisitos)
+- [Rodar o projeto completo localmente](#rodar-o-projeto-completo-localmente)
+- [Frontend](#frontend)
+- [Contrato da API](#contrato-da-api)
+- [Contexto documental e Google Drive](#contexto-documental-e-google-drive)
+- [Deploy com Docker](#deploy-com-docker)
+- [Solução de problemas](#solução-de-problemas)
+
 ## O que é o Quiz-eita?
 
-O Quiz-eita transforma um tema escolhido pelo usuário em um jogo de perguntas. A pessoa informa sobre o que quer ser avaliada, escolhe o nível de dificuldade e espera a inteligência artificial preparar o quiz. Depois responde às perguntas na tela e recebe a quantidade de acertos.
+O Quiz-eita transforma um tema escolhido pelo usuário em um jogo de perguntas. A pessoa informa sobre o que quer ser avaliada, escolhe o nível de dificuldade e espera a inteligência artificial preparar o quiz. Depois responde às perguntas na tela, vê a correção de cada uma e entra no ranking com a sua pontuação.
 
 O projeto foi criado para o encontro integrador de tecnologia da Faculdade Anhanguera. Ele combina uma interface web simples para jogar com um serviço que gera as perguntas, guarda o progresso e usa documentos de apoio quando esse conteúdo está disponível.
 
 ### Como uma pessoa usa a aplicação
 
-1. A pessoa informa um tema, como `Python`, `cinema` ou `história do Brasil`.
+1. A pessoa digita um tema, como `cinema` ou `história do Brasil`, ou escolhe um dos temas prontos.
 2. Escolhe uma dificuldade: fácil, médio, difícil, impossível ou misto.
 3. Clica em **Criar quiz**. A aplicação mostra que a geração está em andamento.
-4. Quando as perguntas ficam prontas, a interface apresenta uma pergunta por vez, com suas alternativas.
-5. A pessoa pode avançar e voltar entre as perguntas antes de enviar as respostas.
-6. Ao terminar, clica para enviar as respostas e vê a quantidade de acertos.
-7. Pode voltar ao menu e criar outro quiz.
+4. Quando as perguntas ficam prontas, a interface apresenta uma por vez, com suas alternativas.
+5. A cada resposta enviada, por clique ou por voz, a tela mostra a alternativa correta e a explicação.
+6. Ao terminar, a pessoa vê a quantidade de acertos e informa o nome para entrar no ranking.
+7. A aplicação volta ao menu, onde é possível criar outro quiz.
 
 O fluxo é assíncrono: o servidor cria um identificador imediatamente e prepara as perguntas em segundo plano. Por isso, a tela consulta o servidor algumas vezes enquanto aguarda o resultado.
-
-### O que já está disponível e o que é demonstrativo
-
-- O fluxo de criação, geração, resposta e correção do quiz é o recurso principal e está ligado à API.
-- A área de ranking aparece na interface, mas os nomes atuais são fixos no código. Ela ainda não representa pontuações salvas no servidor.
-- Há botões de teste de fala e escuta no frontend. O reconhecimento de voz depende do navegador, da permissão do microfone e de HTTPS ou `localhost`; ele ainda funciona como recurso auxiliar de teste.
 
 ## Funcionalidades
 
@@ -35,9 +43,11 @@ O fluxo é assíncrono: o servidor cria um identificador imediatamente e prepara
 - consulta das perguntas depois que a geração termina;
 - correção de respostas e retorno da alternativa correta e da explicação;
 - exclusão de um ou vários quizzes;
+- ranking por dificuldade, salvo no Redis e atualizado na tela a cada 40 segundos;
+- música de fundo por dificuldade, com controle de volume, e efeitos sonoros de acerto e erro;
 - geração com contexto documental armazenado no Redis;
 - sincronização de documentos do Google Drive para o cache RAG;
-- reconhecimento de voz no navegador;
+- leitura das perguntas em voz alta e resposta por voz no navegador;
 - endpoint de saúde e documentação OpenAPI.
 
 A criação retorna um UUID imediatamente. A geração continua em segundo plano e grava o estado no Redis como `processing`, `completed` ou `failed`.
@@ -69,9 +79,9 @@ Quiz-eita/
 │   ├── index.html
 │   └── src/                        # aplicação Vue/TypeScript
 │       ├── components/             # telas e partes visuais do quiz
-│       ├── service/                # chamadas HTTP para a API
-│       ├── types/                  # tipos das requisições e respostas
-│       └── speechRecognitionService.ts
+│       ├── composables/            # música de fundo e efeitos sonoros
+│       ├── service/                # chamadas HTTP para a API e recursos de voz
+│       └── types/                  # tipos das requisições e respostas
 └── venv/                           # ambiente local, não versionado
 ```
 
@@ -145,12 +155,12 @@ Variáveis usadas:
 | ------------------------------- | --------------------------------------------------------------------- |
 | `REDIS_URL`                     | estados dos quizzes e resultados                                      |
 | `REDIS_URL_RAG`                 | documentos, embeddings e contexto RAG                                 |
-| `EITA_1` até `EITA_58`          | chaves disponíveis para o Gemini; pelo menos uma é necessária         |
+| `EITA_1` até `EITA_107`         | chaves disponíveis para o Gemini; pelo menos uma é necessária         |
 | `GOOGLE_DRIVE_FOLDER_ID`        | pasta de documentos usada na sincronização                            |
 | `GOOGLE_DRIVE_CREDENTIALS_NAME` | caminho do JSON da conta de serviço do Google Drive                   |
 | `CORS_ORIGINS`                  | origens permitidas quando frontend e API estão em domínios diferentes |
 
-As chaves `EITA_1` até `EITA_58` são opcionais individualmente. Cadastre apenas as que existirem. Nunca publique valores reais no README, no Git ou em logs.
+As chaves `EITA_1` até `EITA_107` são opcionais individualmente. Cadastre apenas as que existirem. Nunca publique valores reais no README, no Git ou em logs.
 
 O arquivo de credenciais do Google Drive e os arquivos `.env` estão no `.gitignore`. A variável `GOOGLE_DRIVE_CREDENTIALS_NAME` pode receber um caminho absoluto, como `/run/secrets/google-drive.json` no container, ou um caminho relativo à raiz em ambiente local.
 
@@ -219,22 +229,23 @@ O frontend fica em `interface-quiz/` e é uma aplicação Vue 3 escrita em TypeS
 
 | Arquivo                           | Responsabilidade                                                              |
 | --------------------------------- | ----------------------------------------------------------------------------- |
-| `src/App.vue`                     | ponto de entrada visual; monta a página do quiz e a área de teste de voz      |
+| `src/App.vue`                     | ponto de entrada visual; monta a página do quiz                               |
 | `src/components/FrontPage.vue`    | organiza o título, o ranking lateral e a área principal do jogo               |
 | `src/components/SelectGame.vue`   | formulário de tema e dificuldade, criação do quiz e espera pelas perguntas    |
-| `src/components/QuizGame.vue`     | exibe uma pergunta por vez, permite voltar ou avançar e envia as respostas    |
-| `src/components/RankingBar.vue`   | apresenta a área visual do ranking                                            |
-| `src/service/QuizService.ts`      | concentra as chamadas HTTP para criar, consultar, responder e excluir quizzes |
+| `src/components/ConfiguracoesJogo.vue` | controles de música, volume, leitura e resposta por voz                  |
+| `src/components/QuizGame.vue`     | exibe uma pergunta por vez, envia a resposta e mostra a correção              |
+| `src/components/RankingBar.vue`   | busca e apresenta o ranking de cada dificuldade                               |
+| `src/composables/useBackgroundMusics.ts` | controla a música de fundo e os efeitos sonoros                        |
+| `src/service/QuizService.ts`      | concentra as chamadas HTTP de quiz e de ranking                               |
+| `src/service/speechRecognitionService.ts` | encapsula fala do navegador e reconhecimento de voz                   |
 | `src/types/QuizTypes.ts`          | descreve em TypeScript o formato dos dados trocados com a API                 |
-| `src/speechRecognitionService.ts` | encapsula fala do navegador e reconhecimento de voz                           |
-| `src/testeVoz.vue`                | oferece os botões de teste de fala e escuta                                   |
 
 ### O que acontece no frontend
 
 - Ao clicar em **Criar quiz**, `SelectGame.vue` envia tema, dificuldade e a quantidade `5` para `POST /quiz/create`. O nome ainda não existe nessa etapa.
 - O servidor devolve um UUID. A tela consulta `POST /quiz/question` a cada dois segundos, por no máximo vinte tentativas.
-- Quando as perguntas chegam, `QuizGame.vue` guarda a alternativa marcada para cada pergunta. A navegação permite voltar e corrigir uma escolha antes do envio.
-- Ao finalizar, `QuizService.ts` chama `POST /quiz/answer` uma vez para cada pergunta. Cada resposta correta soma um ponto no estado temporário do quiz.
+- Quando as perguntas chegam, `QuizGame.vue` exibe uma por vez.
+- A cada resposta, `QuizService.ts` chama `POST /quiz/answer`. A tela mostra a alternativa correta e a explicação, e cada acerto soma um ponto.
 - Depois que o jogador informa o nome, a interface chama `POST /ranking` com `nome`, `pontos` e `dificuldade`. Só então chama `DELETE /quiz` para apagar o quiz que estava aberto e limpa o estado local.
 
 Essa separação ajuda a localizar mudanças: aparência e fluxo de tela ficam em `src/components`, formato dos dados fica em `src/types` e integração com o servidor fica em `src/service`.
@@ -249,7 +260,7 @@ npm ci
 npm run dev
 ```
 
-Por padrão, o Vite usa a porta `5173`. Para apontar o frontend local para a API local, crie `interface-quiz/.env.local`:
+Por padrão, o Vite usa a porta `5173`. No desenvolvimento, o frontend já procura a API em `http://127.0.0.1:8000`. Para usar outro endereço, crie `interface-quiz/.env.local`:
 
 ```dotenv
 VITE_API_URL=http://127.0.0.1:8000
@@ -261,7 +272,7 @@ Depois abra o endereço exibido pelo Vite, normalmente:
 http://localhost:5173
 ```
 
-O frontend usa `/quiz/create`, `/quiz/question`, `/quiz/answer` e `/quiz`. Em produção no mesmo container, `VITE_API_URL` deve ficar vazio para que o navegador use a mesma origem.
+O frontend usa as rotas de `/quiz` e `/ranking`. Em produção no mesmo container, `VITE_API_URL` deve ficar vazio para que o navegador use a mesma origem.
 
 Para gerar os arquivos estáticos:
 
@@ -291,7 +302,7 @@ Para alterar a interface, edite o componente correspondente, rode `npm run build
 
 `VITE_API_URL` é lida durante o build do frontend:
 
-- vazia ou ausente: usa a mesma origem da página, indicado para o Docker e para produção com um domínio único;
+- ausente: no build de produção, usa a mesma origem da página, indicado para o Docker e para produção com um domínio único;
 - `http://127.0.0.1:8000`: usa uma API FastAPI iniciada separadamente durante o desenvolvimento;
 - outro domínio: exige que a API permita a origem em `CORS_ORIGINS`.
 
@@ -306,7 +317,7 @@ Para testar a experiência inteira, use três terminais abertos na raiz do proje
 1. Inicie o Redis com `docker start quiz-eita-redis` ou crie o container conforme a seção de Redis.
 2. No segundo terminal, configure o `.env` e execute a API com `.\start.ps1`.
 3. No terceiro terminal, execute `cd C:\cod\Quiz-eita\interface-quiz`, `npm ci` (na primeira vez) e `npm run dev`.
-4. Abra `http://localhost:5173` e crie um quiz. O navegador usará `VITE_API_URL` para encontrar a API.
+4. Abra `http://localhost:5173` e crie um quiz. Sem configuração extra, o frontend usa a API em `http://127.0.0.1:8000`.
 
 O terminal da API precisa permanecer aberto enquanto o frontend estiver sendo usado. Para encerrar o desenvolvimento, pare o servidor com `Ctrl+C`; o Redis pode continuar parado com `docker stop quiz-eita-redis`.
 
@@ -362,6 +373,16 @@ O nome não participa da criação do quiz. O ranking é persistido por dificuld
 { "added": true }
 ```
 
+### `GET /ranking/{difficulty}`
+
+Retorna o ranking de uma dificuldade, da maior para a menor pontuação. Exemplo: `GET /ranking/Fácil`.
+
+```json
+{
+  "ranking": [{ "nome": "Ana", "pontos": 4, "dificuldade": "Fácil" }]
+}
+```
+
 ### `POST /quiz/question`
 
 Consulta as perguntas de um quiz:
@@ -389,7 +410,7 @@ Enquanto o quiz estiver em `processing` ou não existir, a rota retorna `null`. 
 
 ### `POST /quiz/answer`
 
-Corrige uma resposta pelo texto do enunciado:
+Corrige uma resposta pelo texto do enunciado. Quando o texto não é igual a nenhuma alternativa, como em uma resposta falada, o Gemini tenta relacioná-lo a uma delas:
 
 ```json
 {
@@ -411,7 +432,7 @@ Resposta:
 }
 ```
 
-A resposta é `null` enquanto o quiz estiver em processamento, não existir ou quando o enunciado não for encontrado. Se a geração tiver falhado, retorna HTTP `500`.
+A resposta é `null` enquanto o quiz estiver em processamento, não existir, quando o enunciado não for encontrado ou quando a resposta não puder ser relacionada a uma alternativa. Se a geração tiver falhado, retorna HTTP `500`.
 
 ### `DELETE /quiz`
 
@@ -445,7 +466,7 @@ docker exec quiz-eita-redis redis-cli -n 0 SCAN 0 MATCH "quiz:*" COUNT 100
 
 O contexto documental usa `REDIS_URL_RAG`. Mantenha o banco RAG separado do banco dos quizzes quando a instância Redis for compartilhada.
 
-Os clientes de quiz e RAG fazem até duas tentativas por operação Redis (a inicial e uma repetição), sem espera adicional entre elas, em falhas de conexão ou timeout. Os timeouts de conexão e de leitura são de 5 segundos cada. A política também se aplica aos comandos de `SCAN`/`SSCAN` e aos pipelines.
+Os clientes de quiz e RAG fazem até duas tentativas por operação Redis (a inicial e uma repetição), sem espera adicional entre elas, em falhas de conexão ou timeout. O timeout de conexão é de 5 segundos e o de leitura, de 30 segundos. A política também se aplica aos comandos de `SCAN`/`SSCAN` e aos pipelines.
 
 Se ambas as tentativas falharem durante uma requisição, a API retorna HTTP `500` com `{"detail":"Falha ao acessar o Redis. Tente novamente."}`. A geração do quiz ocorre em segundo plano: falhas posteriores à criação são registradas como `failed`, quando o Redis permite gravar esse estado, e as consultas de perguntas e respostas retornam HTTP `500` ao encontrá-lo.
 
@@ -462,23 +483,19 @@ Para a sincronização, a conta de serviço precisa ter acesso de leitura à pas
 
 ## Testes e validações locais
 
-O repositório não possui uma suíte automatizada completa. Execute pelo menos estas verificações antes de publicar:
+O repositório ainda não possui testes automatizados. Execute pelo menos estas verificações antes de publicar:
 
 ```powershell
 cd C:\cod\Quiz-eita
 
 .\venv\Scripts\python.exe -c "import sys; sys.path.insert(0, 'quiz/src'); from presentation.http.main import app; print(app.title)"
 
-.\venv\Scripts\python.exe -m unittest discover -s quiz/tests -v
-
 cd .\interface-quiz
 npm ci
 npm run build
 ```
 
-Os testes de retry exercitam a política da biblioteca Redis e as rotas FastAPI com falhas simuladas, sem conectar a um servidor Redis.
-
-Com Redis, as variáveis e as credenciais configuradas, valide também `/health` e o fluxo das rotas descritas acima. A importação, os testes isolados e o build não comprovam conectividade com Redis, Gemini ou Google Drive.
+Com Redis, as variáveis e as credenciais configuradas, valide também `/health` e o fluxo das rotas descritas acima. A importação e o build não comprovam conectividade com Redis, Gemini ou Google Drive.
 
 ## Deploy com Docker
 
@@ -643,3 +660,9 @@ O navegador exige contexto seguro para o microfone. Use `localhost` no desenvolv
 - mantenha `--reload` desligado em produção;
 - configure o Dokploy ou outro supervisor para reiniciar o container;
 - após uma alteração de DNS, valide o domínio e o certificado antes de divulgar a URL.
+
+## Contribuidores
+
+- [Gustavo Henrique Alves Maciel](https://github.com/gus7avoh)
+- Davi Daniel
+- CharlesShow
