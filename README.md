@@ -389,15 +389,19 @@ Retorna o ranking de uma dificuldade, da maior para a menor pontuação. Exemplo
 
 ### `DELETE /ranking/{difficulty}`
 
-Apaga o ranking de uma dificuldade. Exige o token definido em `ADMIN_TOKEN` no cabeçalho `X-Admin-Token`:
+Apaga o ranking de uma dificuldade. Exige, no cabeçalho `X-Admin-Token`, o hash SHA-256 em hexadecimal do valor de `ADMIN_TOKEN`. O servidor guarda o token original, calcula o hash e compara os dois:
 
 ```powershell
+$hash = python -c "import hashlib, getpass; print(hashlib.sha256(getpass.getpass('Token: ').strip().encode()).hexdigest())"
+
 Invoke-RestMethod -Method Delete `
   -Uri "http://127.0.0.1:8000/ranking/Fácil" `
-  -Headers @{ "X-Admin-Token" = $env:ADMIN_TOKEN }
+  -Headers @{ "X-Admin-Token" = $hash }
 ```
 
-Retorna `401` se o token estiver ausente ou incorreto e `503` se `ADMIN_TOKEN` não estiver configurado no servidor. Para gerar um token:
+Quem tem o hash consegue usar a rota, então trate-o como uma senha e envie-o somente por HTTPS.
+
+Retorna `401` se o hash estiver ausente ou incorreto e `503` se `ADMIN_TOKEN` não estiver configurado no servidor. Para gerar um token:
 
 ```powershell
 .\venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
