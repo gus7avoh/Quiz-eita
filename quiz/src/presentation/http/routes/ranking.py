@@ -1,4 +1,5 @@
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
+from presentation.http.security import require_admin
 from presentation.http.schemas import (
     RankingCreatedResponse,
     RankingDeleteResponse,
@@ -37,7 +38,11 @@ async def add_ranking_entry(
     return RankingCreatedResponse(added=True)
 
 
-@router.delete("/{difficulty}", response_model=RankingDeleteResponse)
+@router.delete(
+    "/{difficulty}",
+    response_model=RankingDeleteResponse,
+    dependencies=[Depends(require_admin)],
+)
 async def delete_ranking(difficulty: str) -> RankingDeleteResponse:
     deleted = await delete_ranking_service(difficulty)
     return RankingDeleteResponse(deleted=deleted)

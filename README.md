@@ -145,6 +145,9 @@ EITA_2=sua-chave-do-gemini-2
 GOOGLE_DRIVE_FOLDER_ID=id-da-pasta
 GOOGLE_DRIVE_CREDENTIALS_NAME=eita-rag-b1b0272909ff.json
 
+# Necessário somente para apagar o ranking
+ADMIN_TOKEN=um-token-longo-e-aleatorio
+
 # Necessário somente quando o frontend estiver em outra origem
 CORS_ORIGINS=http://localhost:5173,http://localhost:5174
 ```
@@ -158,6 +161,7 @@ Variáveis usadas:
 | `EITA_1` até `EITA_107`         | chaves disponíveis para o Gemini; pelo menos uma é necessária         |
 | `GOOGLE_DRIVE_FOLDER_ID`        | pasta de documentos usada na sincronização                            |
 | `GOOGLE_DRIVE_CREDENTIALS_NAME` | caminho do JSON da conta de serviço do Google Drive                   |
+| `ADMIN_TOKEN`                   | token exigido para apagar o ranking; sem ele, a rota fica bloqueada    |
 | `CORS_ORIGINS`                  | origens permitidas quando frontend e API estão em domínios diferentes |
 
 As chaves `EITA_1` até `EITA_107` são opcionais individualmente. Cadastre apenas as que existirem. Nunca publique valores reais no README, no Git ou em logs.
@@ -383,6 +387,22 @@ Retorna o ranking de uma dificuldade, da maior para a menor pontuação. Exemplo
 }
 ```
 
+### `DELETE /ranking/{difficulty}`
+
+Apaga o ranking de uma dificuldade. Exige o token definido em `ADMIN_TOKEN` no cabeçalho `X-Admin-Token`:
+
+```powershell
+Invoke-RestMethod -Method Delete `
+  -Uri "http://127.0.0.1:8000/ranking/Fácil" `
+  -Headers @{ "X-Admin-Token" = $env:ADMIN_TOKEN }
+```
+
+Retorna `401` se o token estiver ausente ou incorreto e `503` se `ADMIN_TOKEN` não estiver configurado no servidor. Para gerar um token:
+
+```powershell
+.\venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(32))"
+```
+
 ### `POST /quiz/question`
 
 Consulta as perguntas de um quiz:
@@ -554,6 +574,7 @@ EITA_1=sua-chave-do-gemini-1
 EITA_2=sua-chave-do-gemini-2
 GOOGLE_DRIVE_FOLDER_ID=id-da-pasta
 GOOGLE_DRIVE_CREDENTIALS_NAME=/run/secrets/google-drive.json
+ADMIN_TOKEN=um-token-longo-e-aleatorio
 ```
 
 Se o frontend e a API usarem o mesmo domínio, não defina `VITE_API_URL`; o build de produção usará chamadas relativas como `/quiz/create`. No Dokploy, essa variável só é necessária durante o build quando a API estiver em outro domínio. Se forem domínios diferentes, `VITE_API_URL` precisa estar disponível durante o build do frontend e `CORS_ORIGINS` precisa conter a origem pública do frontend.
